@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1796812124591",
+    "name": "Aashu",
+    "email": "aashu@test.com",
+    "password": "$2b$10$yZC5ND/BEctFuji6FYMkUuDuadrwnzZiH3sz9hsTs5TP8NvtZS0Wq",
+    "createdAt": "2026-12-09T10:28:44.591Z"
+  },
+  {
+    "id": "1796816638778",
+    "name": "raj",
+    "email": "raj@gmail.com",
+    "password": "$2b$10$3GXExRbA4JvhiympL23HseHwTgQrth9QESsxBvuOD3r1gHAFyjbLK",
+    "createdAt": "2026-12-09T11:43:58.778Z"
+  },
+  {
+    "id": "e491f474-8f8f-41d1-8683-3e42a4b10d45",
+    "name": "raj11",
+    "email": "raj11@gmail.com",
+    "password": "$2b$10$HF.zn.1Bz396KJVI/BiqOOo0Nc.ufRuM0Se.tLEhWzmMYHv4FMpQy",
+    "createdAt": "2026-12-09T11:57:02.640Z"
+  },
+  {
+    "id": "10250b77-25b5-4787-b95c-664db4401a74",
+    "name": "Test User",
+    "email": "test1796899748010@example.com",
+    "password": "$2b$10$nHdBVHlkczuqdefJlqkZ3eNx4v4c1gowljWJKtyr46zD6XtUzwiP6",
+    "createdAt": "2026-12-10T10:49:08.072Z"
+  },
+  {
+    "id": "e2308327-0b1e-47d6-b052-0c1ea5a1a01f",
+    "name": "Test User",
+    "email": "test1796899785807@example.com",
+    "password": "$2b$10$SKR.OeF6Zu6pTyBse6cJdeZgiWrgcgQbzQKl1DsTQH5/xaL4Snxb.",
+    "createdAt": "2026-12-10T10:49:45.869Z"
+  },
+  {
+    "id": "0fd997d8-4bf2-4e15-ad12-e805c582d029",
+    "name": "Test User",
+    "email": "test1796899807224@example.com",
+    "password": "$2b$10$yDWz6HqzyAboP7iYxYfikO74t7tVQ71C/8GJno4jyY/JZJvRAVecS",
+    "createdAt": "2026-12-10T10:50:07.290Z"
+  },
+  {
+    "id": "b154c0c1-8353-42a5-88bd-39cd2d728b24",
+    "name": "Test User",
+    "email": "test1796900277081@example.com",
+    "password": "$2b$10$rnL1HMqRbkIOPKU8lG5fLes1NnxCrMJTZhCijqch0TJaFrxwRFsLi",
+    "createdAt": "2026-12-10T10:57:57.141Z"
+  }
+]
