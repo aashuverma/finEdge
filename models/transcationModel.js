@@ -21,7 +21,7 @@ const create = async (data) => {
   const transcation = {
     ...data,
     id: crypto.randomUUID(),
-    createdAt: new Date().toISOString,
+    createdAt: new Date().toISOString(),
   };
 
   transactions.push(transcation);
