@@ -27,10 +27,14 @@ const createTransactionValidation = [
     .withMessage("Amount must be greater than 0"),
 
   body("date")
+    .isString()
+    .withMessage("Date must be a string")
+    .bail()
     .notEmpty()
     .withMessage("Date is required")
-    .isISO8601()
-    .withMessage("Please enter a valid date"),
+    .bail()
+    .isISO8601({strict: true})
+    .withMessage("Please enter a valid ISO 8601 date"),
 
   body("description")
     .optional()
@@ -67,7 +71,16 @@ const updateTransactionValidation = [
     .isFloat({ gt: 0 })
     .withMessage("Amount must be greater than 0"),
 
-  body("date").optional().isISO8601().withMessage("Please enter a valid date"),
+  body("date")
+    .optional()
+    .isString()
+    .withMessage("Date must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("Date cannot be empty")
+    .bail()
+    .isISO8601({strict: true})
+    .withMessage("Please enter a valid ISO 8601 date"),
 
   body("description")
     .optional()
