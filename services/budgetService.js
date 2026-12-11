@@ -1,27 +1,48 @@
+
 const budgetModel = require("../models/budgetModel");
 const { ValidationError, NotFoundError } = require("../utils/errorHelper");
 
+// Validate numeric inputs without unintended type coercion
+const isValidNumber = (value) => {
+  if (typeof value !== "number" && typeof value !== "string") {
+    return false;
+  }
+
+  if (typeof value === "string" && value.trim() === "") {
+    return false;
+  }
+
+  return Number.isFinite(Number(value));
+};
+
 // Create a budget
 const createBudget = async (data) => {
-  if (!/^\d{4}-\d{2}$/.test(data.month)) {
-    throw new ValidationError("Month must be in YYYY-MM format");
+  if (
+    typeof data.month !== "string" ||
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month)
+  ) {
+    throw new ValidationError("Month must be a valid month in YYYY-MM format");
   }
 
   if (
-    !Number.isFinite(Number(data.monthlyGoal)) ||
+    !isValidNumber(data.monthlyGoal) ||
     Number(data.monthlyGoal) <= 0
   ) {
     throw new ValidationError("Monthly goal must be greater than zero");
   }
 
   if (
-    !Number.isFinite(Number(data.savingsTarget)) ||
+    !isValidNumber(data.savingsTarget) ||
     Number(data.savingsTarget) < 0
   ) {
-    throw new ValidationError("Savings target cannot be negative");
+    throw new ValidationError("Savings target must be a non-negative number");
   }
 
-  return budgetModel.create(data);
+  return budgetModel.create({
+    month: data.month,
+    monthlyGoal: Number(data.monthlyGoal),
+    savingsTarget: Number(data.savingsTarget),
+  });
 };
 
 // Get all budgets

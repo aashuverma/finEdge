@@ -1,13 +1,30 @@
+
 const transactionModel = require("../models/transcationModel");
 const { NotFoundError, ValidationError } = require("../utils/errorHelper");
 const { getCache, setCache, clearCache } = require("../utils/cache");
+
+// Round financial results to two decimal places
+const roundAmount = (amount) => {
+  return Number(amount.toFixed(2));
+};
+
+// Validate transaction amounts
+const isValidAmount = (amount) => {
+  return (
+    (typeof amount === "number" ||
+      typeof amount === "string") &&
+    Number.isFinite(Number(amount)) &&
+    Number(amount) > 0
+  );
+};
+
 // Create a transaction
 const createTransaction = async (data) => {
   if (!["income", "expense"].includes(data.type)) {
     throw new ValidationError("Type must be income or expense");
   }
 
-  if (!Number.isFinite(Number(data.amount)) || Number(data.amount) <= 0) {
+  if (!isValidAmount(data.amount)) {
     throw new ValidationError("Amount must be greater than zero");
   }
 
@@ -20,6 +37,7 @@ const createTransaction = async (data) => {
   });
 
   clearCache();
+
   return transaction;
 };
 
@@ -41,7 +59,13 @@ const getTransactionById = async (id) => {
 
 // Update a transaction
 const updateTransaction = async (id, data) => {
-  const allowedFields = ["type", "category", "amount", "description", "date"];
+  const allowedFields = [
+    "type",
+    "category",
+    "amount",
+    "description",
+    "date",
+  ];
 
   const changes = {};
 
@@ -51,7 +75,6 @@ const updateTransaction = async (id, data) => {
     }
   });
 
-  // Reject empty updates or updates containing only unsupported fields
   if (Object.keys(changes).length === 0) {
     throw new ValidationError(
       "At least one valid transaction field must be provided"
@@ -65,14 +88,11 @@ const updateTransaction = async (id, data) => {
     throw new ValidationError("Type must be income or expense");
   }
 
-  if (
-    changes.amount !== undefined &&
-    (!Number.isFinite(Number(changes.amount)) || Number(changes.amount) <= 0)
-  ) {
-    throw new ValidationError("Amount must be greater than zero");
-  }
-
   if (changes.amount !== undefined) {
+    if (!isValidAmount(changes.amount)) {
+      throw new ValidationError("Amount must be greater than zero");
+    }
+
     changes.amount = Number(changes.amount);
   }
 
@@ -84,15 +104,19 @@ const updateTransaction = async (id, data) => {
     changes.description = changes.description.trim();
   }
 
-  const updatedTransaction = await transactionModel.update(id, changes);
+  const updatedTransaction = await transactionModel.update(
+    id,
+    changes
+  );
 
   if (!updatedTransaction) {
     throw new NotFoundError("Transaction not found");
   }
 
   clearCache();
+
   return updatedTransaction;
-};;
+};
 
 // Delete a transaction
 const deleteTransaction = async (id) => {
@@ -101,7 +125,9 @@ const deleteTransaction = async (id) => {
   if (!deleted) {
     throw new NotFoundError("Transaction not found");
   }
+
   clearCache();
+
   return true;
 };
 
@@ -119,17 +145,19 @@ const getSummary = async () => {
   let totalExpense = 0;
 
   transactions.forEach((transaction) => {
+    const amount = Number(transaction.amount);
+
     if (transaction.type === "income") {
-      totalIncome += transaction.amount;
+      totalIncome += amount;
     } else if (transaction.type === "expense") {
-      totalExpense += transaction.amount;
+      totalExpense += amount;
     }
   });
 
   const summary = {
-    totalIncome,
-    totalExpense,
-    balance: totalIncome - totalExpense,
+    totalIncome: roundAmount(totalIncome),
+    totalExpense: roundAmount(totalExpense),
+    balance: roundAmount(totalIncome - totalExpense),
   };
 
   setCache("summary", summary);
@@ -137,30 +165,38 @@ const getSummary = async () => {
   return summary;
 };
 
+// Get transaction analytics
 const getAnalytics = async (filters = {}) => {
   let transactions = await transactionModel.findAll();
 
-  // Filter by transaction type
-  if (filters.type) {
-    transactions = transactions.filter((item) => item.type === filters.type);
-  }
+  // Apply filters
+  transactions = transactions.filter((item) => {
+    const date = item.date.slice(0, 10);
 
-  // Filter by start date
-  if (filters.startDate) {
-    transactions = transactions.filter(
-      (item) => item.date >= filters.startDate,
-    );
-  }
+    if (filters.type && item.type !== filters.type) {
+      return false;
+    }
 
-  // Filter by end date
-  if (filters.endDate) {
-    transactions = transactions.filter((item) => item.date <= filters.endDate);
-  }
+    if (filters.startDate && date < filters.startDate) {
+      return false;
+    }
 
-  // Category-wise totals
-  const categoryTotals = {};
+    if (filters.endDate && date > filters.endDate) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Null-prototype objects prevent special category key collisions
+  const categoryTotals = Object.create(null);
+  const monthlyTrends = Object.create(null);
 
   transactions.forEach((item) => {
+    const amount = Number(item.amount);
+    const month = item.date.slice(0, 7);
+
+    // Category-wise totals
     if (!categoryTotals[item.category]) {
       categoryTotals[item.category] = {
         income: 0,
@@ -168,15 +204,9 @@ const getAnalytics = async (filters = {}) => {
       };
     }
 
-    categoryTotals[item.category][item.type] += Number(item.amount);
-  });
+    categoryTotals[item.category][item.type] += amount;
 
-  // Monthly trends
-  const monthlyTrends = {};
-
-  transactions.forEach((item) => {
-    const month = item.date.slice(0, 7);
-
+    // Monthly trends
     if (!monthlyTrends[month]) {
       monthlyTrends[month] = {
         income: 0,
@@ -184,7 +214,19 @@ const getAnalytics = async (filters = {}) => {
       };
     }
 
-    monthlyTrends[month][item.type] += Number(item.amount);
+    monthlyTrends[month][item.type] += amount;
+  });
+
+  // Round category totals
+  Object.values(categoryTotals).forEach((category) => {
+    category.income = roundAmount(category.income);
+    category.expense = roundAmount(category.expense);
+  });
+
+  // Round monthly totals
+  Object.values(monthlyTrends).forEach((month) => {
+    month.income = roundAmount(month.income);
+    month.expense = roundAmount(month.expense);
   });
 
   return {
