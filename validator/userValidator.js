@@ -1,3 +1,4 @@
+
 const { body } = require("express-validator");
 
 const registerValidation = [
@@ -34,11 +35,41 @@ const registerValidation = [
     .withMessage("Password must be at least 8 characters")
     .bail()
     .custom((value) => {
-      if(Buffer.byteLength(value, 'utf8') > 72) {
+      if (Buffer.byteLength(value, "utf8") > 72) {
         throw new Error("Password must not exceed 72 bytes");
       }
+
       return true;
-    })
+    }),
 ];
 
-module.exports = { registerValidation };
+// Login validation
+const loginValidation = [
+  body("email")
+    .isString()
+    .withMessage("Email must be a string")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("Email is required")
+    .bail()
+    .isEmail()
+    .withMessage("Please enter a valid email"),
+
+  body("password")
+    .isString()
+    .withMessage("Password must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("Password is required")
+    .bail()
+    .custom((value) => {
+      if (Buffer.byteLength(value, "utf8") > 72) {
+        throw new Error("Password must not exceed 72 bytes");
+      }
+
+      return true;
+    }),
+];
+
+module.exports = { registerValidation, loginValidation,};

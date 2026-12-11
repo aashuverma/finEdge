@@ -47,5 +47,12 @@
     "email": "test1796900277081@example.com",
     "password": "$2b$10$rnL1HMqRbkIOPKU8lG5fLes1NnxCrMJTZhCijqch0TJaFrxwRFsLi",
     "createdAt": "2026-12-10T10:57:57.141Z"
+  },
+  {
+    "id": "eabf41d1-271d-4cc6-9eed-d07235062d6d",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "$2b$10$PjQsYNBBO14okQXIEr19Me0JZyNZYL9UpaT0nzYeQjGqerkj8wurS",
+    "createdAt": "2026-12-11T09:08:56.948Z"
   }
 ]
