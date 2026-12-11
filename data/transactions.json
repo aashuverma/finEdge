@@ -63,5 +63,14 @@
     "description": "Test grocery",
     "date": "2026-12-10",
     "id": "5952c1d0-65c4-4194-a420-52e55b093f28"
+  },
+  {
+    "type": "expense",
+    "category": "Food",
+    "amount": 500,
+    "description": "Grocery shopping",
+    "date": "2026-12-10",
+    "id": "a41b20b9-6d64-407f-b1ca-64e0eeab75b8",
+    "createdAt": "2026-12-11T09:30:21.888Z"
   }
 ]

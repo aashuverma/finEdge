@@ -5,5 +5,12 @@
     "monthlyGoal": 30000,
     "savingsTarget": 10000,
     "createdAt": "2026-12-10T10:58:07.146Z"
+  },
+  {
+    "id": "af22def6-e9af-445d-b865-940efe08cff1",
+    "month": "2026-12",
+    "monthlyGoal": 30000,
+    "savingsTarget": 10000,
+    "createdAt": "2026-12-11T09:32:36.325Z"
   }
 ]
