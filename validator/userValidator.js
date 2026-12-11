@@ -31,7 +31,14 @@ const registerValidation = [
     .withMessage("Password is required")
     .bail()
     .isLength({ min: 8 })
-    .withMessage("Password must be at least 8 characters"),
+    .withMessage("Password must be at least 8 characters")
+    .bail()
+    .custom((value) => {
+      if(Buffer.byteLength(value, 'utf8') > 72) {
+        throw new Error("Password must not exceed 72 bytes");
+      }
+      return true;
+    })
 ];
 
 module.exports = { registerValidation };
