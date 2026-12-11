@@ -51,6 +51,13 @@ const updateTransaction = async (id, data) => {
     }
   });
 
+  // Reject empty updates or updates containing only unsupported fields
+  if (Object.keys(changes).length === 0) {
+    throw new ValidationError(
+      "At least one valid transaction field must be provided"
+    );
+  }
+
   if (
     changes.type !== undefined &&
     !["income", "expense"].includes(changes.type)
@@ -85,7 +92,7 @@ const updateTransaction = async (id, data) => {
 
   clearCache();
   return updatedTransaction;
-};
+};;
 
 // Delete a transaction
 const deleteTransaction = async (id) => {
