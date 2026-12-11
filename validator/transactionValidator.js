@@ -6,7 +6,13 @@ const createTransactionValidation = [
     .isIn(["income", "expense"])
     .withMessage("Type must be income or expense"),
 
-  body("category").trim().notEmpty().withMessage("Category is required"),
+  body("category")
+    .isString()
+    .withMessage("Category must be a string")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("Category cannot be empty"),
 
   body("amount")
     .custom((value) => {
@@ -41,6 +47,9 @@ const updateTransactionValidation = [
 
   body("category")
     .optional()
+    .isString()
+    .withMessage("Category must be a string")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Category cannot be empty"),

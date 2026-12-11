@@ -168,3 +168,200 @@ describe("Transaction Input Validation", () => {
 });
 });
 
+describe("Transaction Fields Validation", () => {
+
+  const invalidFields = [
+    // Transaction type
+    ["type", null],
+    ["type", ""],
+    ["type", "   "],
+    ["type", "transfer"],
+    ["type", "EXPENSE"],
+    ["type", 123],
+    ["type", true],
+    ["type", ["expense"]],
+    ["type", {}],
+
+    // Category
+    ["category", null],
+    ["category", ""],
+    ["category", "   "],
+    ["category", 123],
+    ["category", true],
+    ["category", ["Food"]],
+    ["category", {}],
+
+    // Date
+    ["date", null],
+    ["date", ""],
+    ["date", "   "],
+
+    // Description
+    ["description", 123],
+    ["description", true],
+    ["description", ["Lunch"]],
+    ["description", {}]
+  ];
+
+  test.each(invalidFields)(
+    "Should reject invalid %s: %j",
+    async (field, value) => {
+
+      const response = await request(app)
+        .post("/transactions")
+        .send({
+          ...validTransaction,
+          [field]: value
+        });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.success).toBe(false);
+
+      const stored = await request(app)
+        .get("/transactions");
+
+      expect(stored.statusCode).toBe(200);
+      expect(stored.body.data).toEqual([]);
+    }
+  );
+
+  test.each(["type", "category", "date"])(
+    "Should reject missing %s",
+    async (field) => {
+
+      const payload = { ...validTransaction };
+      delete payload[field];
+
+      const response = await request(app)
+        .post("/transactions")
+        .send(payload);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.success).toBe(false);
+
+      const stored = await request(app)
+        .get("/transactions");
+
+      expect(stored.statusCode).toBe(200);
+      expect(stored.body.data).toEqual([]);
+    }
+  );
+
+  test("Should accept a missing description", async () => {
+
+    const payload = { ...validTransaction };
+    delete payload.description;
+
+    const response = await request(app)
+      .post("/transactions")
+      .send(payload);
+
+    expect(response.statusCode).toBe(201);
+    expect(response.body.data.description).toBe("");
+  });
+
+  test("Should accept an empty description", async () => {
+
+    const response = await request(app)
+      .post("/transactions")
+      .send({
+        ...validTransaction,
+        description: ""
+      });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.body.data.description).toBe("");
+  });
+
+  test.each(["income", "expense"])(
+    "Should accept transaction type %s",
+    async (type) => {
+
+      const response = await request(app)
+        .post("/transactions")
+        .send({
+          ...validTransaction,
+          type
+        });
+
+      expect(response.statusCode).toBe(201);
+      expect(response.body.data.type).toBe(type);
+    }
+  );
+
+});
+
+describe("Transaction Category Update Validation", () => {
+
+  const invalidCategories = [
+    ["null", null],
+    ["empty string", ""],
+    ["whitespace", "   "],
+    ["number", 123],
+    ["boolean", true],
+    ["array", ["Food"]],
+    ["empty array", []],
+    ["object", {}]
+  ];
+
+  test.each(invalidCategories)(
+    "Should reject category update with %s",
+    async (label, category) => {
+
+      const created = await request(app)
+        .post("/transactions")
+        .send(validTransaction);
+
+      expect(created.statusCode).toBe(201);
+
+      const id = created.body.data.id;
+
+      const response = await request(app)
+        .patch(`/transactions/${id}`)
+        .send({ category });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.success).toBe(false);
+
+      const stored = await request(app)
+        .get(`/transactions/${id}`);
+
+      expect(stored.statusCode).toBe(200);
+      expect(stored.body.data).toEqual(created.body.data);
+    }
+  );
+
+  test("Should accept a valid category update", async () => {
+
+    const created = await request(app)
+      .post("/transactions")
+      .send(validTransaction);
+
+    expect(created.statusCode).toBe(201);
+
+    const response = await request(app)
+      .patch(`/transactions/${created.body.data.id}`)
+      .send({ category: "Travel" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.category).toBe("Travel");
+  });
+
+  test("Should trim whitespace from a valid category", async () => {
+
+    const created = await request(app)
+      .post("/transactions")
+      .send(validTransaction);
+
+    expect(created.statusCode).toBe(201);
+
+    const response = await request(app)
+      .patch(`/transactions/${created.body.data.id}`)
+      .send({ category: "  Shopping  " });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.category).toBe("Shopping");
+  });
+
+});
+
