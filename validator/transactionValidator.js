@@ -9,8 +9,16 @@ const createTransactionValidation = [
   body("category").trim().notEmpty().withMessage("Category is required"),
 
   body("amount")
+    .custom((value) => {
+      return (
+        typeof value === "number" ||
+        typeof value === "string"
+      );
+    })
+    .withMessage("Amount must be a number or numeric string")
+    .bail()
     .isFloat({ gt: 0 })
-    .withMessage("Amount must be greater than zero"),
+    .withMessage("Amount must be greater than 0"),
 
   body("date")
     .notEmpty()
@@ -39,8 +47,16 @@ const updateTransactionValidation = [
 
   body("amount")
     .optional()
+    .custom((value) => {
+      return (
+        typeof value === "number" ||
+        typeof value === "string"
+      );
+    })
+    .withMessage("Amount must be a number or numeric string")
+    .bail()
     .isFloat({ gt: 0 })
-    .withMessage("Amount must be greater than zero"),
+    .withMessage("Amount must be greater than 0"),
 
   body("date").optional().isISO8601().withMessage("Please enter a valid date"),
 
